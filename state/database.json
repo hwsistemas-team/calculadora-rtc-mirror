@@ -1,6 +1,6 @@
 {
-  "source_tag": "1.7.3",
-  "inputs_sha256": null,
-  "database_tag": "v0074",
-  "database_fingerprint": "f70b72ba5f69f8fdcc5a053542e1c32e83b299d347f319d60e13b68fb4232222"
+  "source_tag": "1.8.0",
+  "inputs_sha256": "4910184e9040f60ee39ca56be44a398bb02b3e22a5621cab5032612c4940aa1b",
+  "database_tag": "v0078",
+  "database_fingerprint": "062a9adf084696c4c1b759e8d5be267aeb789418189cb7a25594c3a9915d114c"
 }
