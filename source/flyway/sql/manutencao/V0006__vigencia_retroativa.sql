@@ -24,7 +24,7 @@
 -- Início da migração
 -- -----------------------------------------------------------------------------------------------
 -- REMOVIDAS AS ATUALIZAÇÕES DE VIGÊNCIA PARA 2025-01-01
--- Esta migração não altera vigências.
+-- Apenas no afterMigrate-nonpro.sql, que é executado para o banco nao produtivo ao final do processo de migração
 
 -- UPDATE AJUSTE SET AJST_INICIO_VIGENCIA = '2025-01-01' WHERE AJST_INICIO_VIGENCIA = '2026-01-01';
 -- UPDATE ALIQUOTA_AD_REM SET AARE_INICIO_VIGENCIA = '2025-01-01' WHERE AARE_INICIO_VIGENCIA = '2026-01-01';

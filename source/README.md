@@ -1,56 +1,166 @@
-# API do Regime Geral
+# Calculadora de Tributos
 
-Código-fonte da API do Regime Geral da Calculadora de Tributos da Reforma Tributária sobre o Consumo:
-cálculo dos tributos do regime geral (CBS, IBS e Imposto Seletivo). É o mesmo fonte que gerou o `api-regime-geral.jar` da versão offline.
+## Descrição do Projeto
+
+API REST que realiza o cálculo da CBS, do IBS e do Imposto Seletivo (Reforma Tributária do Consumo — LC 214/2025) nas operações do regime geral, consulta as tabelas oficiais usadas no cálculo e gera e valida os grupos de tributação dos documentos fiscais eletrônicos.
+
+---
+
+## Público-Alvo
+
+- Empresas de tecnologia
+- Desenvolvedores
+- Contribuintes em geral
+
+---
+
+## Funcionalidades
+
+Todos os caminhos começam com `http://localhost:8080/api/calculadora`. A lista completa, com esquemas e exemplos, está no Swagger (`http://localhost:8080/api/swagger-ui.html`).
+
+| Funcionalidade | Endpoint |
+|---|---|
+| Cálculo de tributos (a operação inteira falha no primeiro erro) | `POST /regime-geral` |
+| Cálculo com observabilidade (erros por item, sem interromper os demais) | `POST /observabilidade/regime-geral` |
+| Descrição de um código de erro da observabilidade | `GET /observabilidade/erros?codigo=REG-011` |
+| Base de cálculo unificada da NF-e/NFC-e | `POST /base-calculo/base-calculo-unificada` |
+| Base de cálculo unificada da NFS-e | `POST /base-calculo/base-calculo-unificada-nfse` |
+| Geração do XML a partir do resultado do cálculo | `POST /xml/generate?tipo=nfe` |
+| Validação de XML (grupo ou nota) contra o XSD | `POST /xml/validate?tipo=nfe&subtipo=grupo` |
+| CST e classificações tributárias (cClassTrib) | `GET /dados-abertos/situacoes-tributarias/cbs-ibs`, `GET /dados-abertos/classificacoes-tributarias/...` |
+| Fundamentações legais | `GET /dados-abertos/fundamentacoes-legais` |
+| NCM e NBS | `GET /dados-abertos/ncm`, `GET /dados-abertos/nbs` |
+| Alíquotas de referência (União, UF e município) | `GET /dados-abertos/aliquota-uniao`, `/aliquota-uf`, `/aliquota-municipio` |
+
+Exemplos de utilização da API estão em [docs/exemplos.md](docs/exemplos.md).
+
+---
 
 ## Requisitos
 
-- JDK 25 (`java` no `PATH` ou `JAVA_HOME`);
-- acesso ao Maven Central: o Maven Wrapper (`mvnw`) baixa o Maven, os plugins e as dependências
-  na primeira execução. Não é preciso instalar o Maven nem configurar outro repositório.
+### Requisitos do Sistema
 
-## Compilar e testar
+- **Java**: versão 25
+- **Maven**: não precisa ser instalado; o Maven Wrapper (`mvnw` / `mvnw.cmd`) baixa a versão necessária na primeira execução (requer internet)
+- **Git**: para clonar o repositório
+- **Sistema Operacional**: Windows, macOS ou Linux
 
-Rode a partir deste diretório:
+### Dependências Principais
 
-```bash
-./mvnw verify          # Linux e macOS
-mvnw.cmd verify        # Windows
-```
+O projeto utiliza as seguintes tecnologias:
 
-O comando gera o banco de dados, compila, roda os testes e gera `target/api-regime-geral.jar`.
+- **Spring Boot 4.1.2**: Framework principal da aplicação web
+- **SQLite**: Banco de dados embarcado
+- **Flyway**: Migração e versionamento do banco de dados
+- **Springdoc OpenAPI 3.2.0**: Documentação interativa da API (especificação OpenAPI 3.1)
 
-Para só gerar o jar, sem os testes: `./mvnw package -DskipTests`.
+---
 
-## Banco de dados
+## Instruções de Instalação
 
-O banco SQLite da calculadora não acompanha o fonte: ele é criado pelos scripts de `sql/`, com o
-Flyway, no primeiro build.
+### 1. Pré-requisitos
 
-- `sql/criacao/` tem o script de criação e os que rodam antes e depois da migração;
-  `sql/manutencao/` tem as alterações, aplicadas em ordem numérica;
-- quando `calculadora/db/calculadora-pro.db` não existe, o build cria o banco em `target/banco/` e, se
-  a migração termina sem erro, copia o arquivo para `calculadora/db/`. Com o arquivo no lugar, os
-  builds seguintes não geram o banco de novo;
-- para gerar só o banco: `./mvnw initialize` (`mvnw.cmd initialize` no Windows);
-- para gerar o banco de novo, apague `calculadora/db/calculadora-pro.db` e rode o build. O banco é
-  sempre criado do zero: o Flyway não é aplicado sobre um banco já gerado.
-
-A API e os testes abrem o banco somente para leitura.
-
-## Executar
+Certifique-se de ter instalado o Java 25 ou superior e verifique as versões:
 
 ```bash
-java -XX:-UseBASE64Intrinsics -jar target/api-regime-geral.jar --spring.profiles.active=offline
+# Verificar versão do Java
+java -version
 ```
 
-Rode a partir deste diretório: a API abre o banco em `./calculadora/db/`.
-A API fica em `http://localhost:8080/api` e a documentação em
-`http://localhost:8080/api/swagger-ui.html`.
+### 2. Clonar o Repositório
 
-A opção `-XX:-UseBASE64Intrinsics` é um contorno temporário de segurança para a CVE-2026-114938
-(corrupção de memória no decodificador Base64 do OpenJDK, em processadores x86-64 com AVX-512
-VBMI). Use-a em toda execução da API enquanto o JDK instalado não trouxer a correção; com um JDK
-corrigido, ela pode ser retirada.
+```bash
+git clone https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git
+cd calculadora-rtc-regime-regular
+```
 
-Este fonte gera o banco com vigências antecipadas para testes. O nome do arquivo é mantido por compatibilidade com a API.
+### 3. Gerar o Banco de Dados (obrigatório)
+
+O perfil `offline` lê o banco `./calculadora/db/calculadora-pro.db`, definido por `application.db.filename` em `application-offline.yml`. O caminho é relativo à raiz do projeto e o banco é aberto em modo somente leitura.
+
+> **Atenção:** a aplicação só funciona se o banco estiver gerado. Sem ele, o perfil offline não inicia.
+
+Execute a partir da raiz do projeto.
+
+**Linux/macOS:**
+
+```bash
+mkdir -p ./calculadora/db
+./mvnw flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf --batch-mode --errors
+```
+
+**Windows:**
+
+```bat
+mkdir calculadora\db
+mvnw.cmd flyway:migrate -Dflyway.configFiles=flyway\flyway-pro.conf --batch-mode --errors
+```
+
+Confirme que o arquivo foi criado com `ls -lah ./calculadora/db/calculadora-pro.db` (Linux/macOS) ou `dir calculadora\db\calculadora-pro.db` (Windows).
+
+### 4. Compilar e Executar os Testes
+
+Os testes exigem o banco gerado no passo 3, pois a maioria são testes de integração com o perfil `testes`.
+
+Executar todos os testes com relatório de cobertura (JaCoCo):
+
+**Linux/macOS:**
+
+```bash
+./mvnw clean test jacoco:report
+```
+
+**Windows:**
+
+```bat
+mvnw.cmd clean test jacoco:report
+```
+
+O relatório de cobertura fica em `target/site/jacoco/index.html`.
+
+### 5. Executar a Aplicação com perfil Offline (spring-boot:run)
+
+**Linux/macOS:**
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=offline
+```
+
+**Windows:**
+
+```bat
+mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"
+```
+
+A aplicação estará disponível em `http://localhost:8080/api`.
+
+### 6. Gerar o JAR e Executar com java -jar (perfil offline)
+
+**Linux/macOS:**
+
+```bash
+./mvnw clean package
+java -Dspring.profiles.active=offline -jar target/api-regime-geral.jar
+```
+
+**Windows:**
+
+```bat
+mvnw.cmd clean package
+java "-Dspring.profiles.active=offline" -jar target\api-regime-geral.jar
+```
+
+Execute o JAR a partir da raiz do projeto, para que `./calculadora/db` seja encontrado.
+
+---
+
+## Referências
+
+- [Code of conduct](https://www.contributor-covenant.org)
+- [MIT license](https://choosealicense.com/licenses/mit/)
+- [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
+- [Semantic Versioning](https://semver.org/lang/pt-BR/)
+
+## Licença
+
+Este projeto é distribuído sob a licença especificada no arquivo [LICENSE](LICENSE).

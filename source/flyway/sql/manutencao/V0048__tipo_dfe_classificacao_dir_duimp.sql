@@ -33,8 +33,8 @@ INSERT INTO VERSAO_BASE_DADO (VRBD_DATA, VRBD_VERSAO_BASE_DADO, VRBD_DESCRICAO) 
 -- exclusivamente à tabela cClassTrib do IBS/CBS; por isso, os INSERTs abaixo restringem
 -- o alvo via EXISTS em TRIBUTO_SITUACAO_TRIBUTARIA com TRST_TBTO_ID = 2 (CBS).
 --
--- Os TDCL_IDs são gerados sequencialmente a partir do maior TDCL_ID existente (359 na
--- base): DIR ocupa 360-367 e Duimp ocupa 368-425.
+-- Os TDCL_IDs são gerados sequencialmente a partir do maior TDCL_ID existente (359 nas
+-- bases pro e nonpro): DIR ocupa 360-367 e Duimp ocupa 368-425.
 
 -- ==========================================================================================
 -- 1. Relações do DIR (TPDF_ID = 17) com as classificações tributárias da CBS (8 códigos)
