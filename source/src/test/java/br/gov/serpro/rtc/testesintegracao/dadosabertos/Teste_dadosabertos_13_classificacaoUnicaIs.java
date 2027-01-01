@@ -31,7 +31,7 @@ class Teste_dadosabertos_13_classificacaoUnicaIs {
     @Test
     void teste_controller_consultarClassTribIsValidaDataValida() throws Exception {
         mockMvc.perform(get("/calculadora/dados-abertos/classificacoes-tributarias/is/class-trib/" + C_CLASS_TRIB_IS)
-                .param("data", "2027-01-01")
+                .param("data", "2027-03-01")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.codigo").value(C_CLASS_TRIB_IS))
@@ -66,7 +66,7 @@ class Teste_dadosabertos_13_classificacaoUnicaIs {
     @Test
     void teste_controller_consultarClassificacaoUnicaIsValidaTodasAsPropriedades() throws Exception {
         mockMvc.perform(get("/calculadora/dados-abertos/classificacoes-tributarias/is/class-trib/" + C_CLASS_TRIB_IS)
-                .param("data", "2027-01-01")
+                .param("data", "2027-03-01")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.codigo", notNullValue()))

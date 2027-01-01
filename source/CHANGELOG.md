@@ -5,11 +5,39 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.8.0] - 2026-12-30
+
+### Modificado
+
+- Header `x-warning-dados-simulados`: o aviso de cálculo simulado (código `6`) passa a ser emitido a
+  partir de 01/01/2028, em vez de 01/01/2027, nos endpoints de regime geral, observabilidade e
+  pedágio e nas consultas de dados abertos que utilizam esse aviso.
+- Alíquotas fictícias: o aviso de código `5` permanece para os CSTs `010`, `220` e `221` em fatos
+  geradores de 2026; em 2027 esses CSTs não geram aviso de dados simulados.
+- `aliquotasNominais`: o preenchimento de alíquotas é proibido até 31/12/2027. A partir de
+  01/01/2028, `cbs`, `ibsEstadual` e `ibsMunicipal` são obrigatórios quando o CST exige o grupo
+  IBS/CBS.
+- Imposto Seletivo: a validação para NCM/NBS com incidência cadastrada, mas sem alíquota resolvida,
+  passa a ser aplicada a partir de 2028, em vez de 2027. Nesses casos, exige-se o grupo
+  `impostoSeletivo` e uma alíquota; quando há alíquota resolvida, a exigência do grupo não mudou.
+- Compras governamentais: a redistribuição ao ente comprador, incluindo a transferência integral
+  do IBS, passa a ocorrer a partir de 01/03/2027, em vez de 01/01/2027. Até 28/02/2027, cada ente
+  mantém seus valores. O endpoint `GET calculadora/dados-abertos/transferencias-ibs` passa a
+  informar as mesmas vigências para os percentuais de 0% e 100%.
+
+### Corrigido
+
+- Validação de CST e cClassTrib de CBS/IBS: a compatibilidade passa a ser verificada mesmo sem
+  NCM/NBS, inclusive em NF-e/NFC-e com NCM zerado. A classificação e o CST de `tributacaoRegular`
+  também são validados quando o grupo é informado sem exigência de desoneração, mesmo sem `tpDoc`;
+  classificações inexistentes ou incompatíveis geram os erros `REG-005` ou `REG-006`.
+
 ## [1.7.3] - 2026-11-26
 
 ### Modificado
 
 - Migração Flyway `V0074`: altera o fim de vigência de 30/11/2026 para 06/12/2026 e o início de 01/12/2026 para 07/12/2026 em `CLASSIF_NBS_INDOP_LC` e `INDICADOR_OPERACAO_IBS_CBS`
+- Banco nonpro: antecipa para 01/11/2026 a vigência da tabela cIndOp v1.03 e ajusta, sem prazo final, as alíquotas de referência da CBS para 11,3% e do IBS UF e Município para 0,05%, com alíquota própria da CBS de 11,2%
 
 ## [1.7.2] - 2026-11-18
 

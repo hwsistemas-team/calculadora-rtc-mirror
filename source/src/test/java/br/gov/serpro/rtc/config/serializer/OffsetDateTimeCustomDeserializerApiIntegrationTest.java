@@ -7,12 +7,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.OffsetDateTime;
 
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -124,6 +126,27 @@ class OffsetDateTimeCustomDeserializerApiIntegrationTest {
         verify(avisoDadosSimuladosService, never()).getWarningDadosSimulados(any(OperacaoInput.class));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "2026-12-31T23:59:59-03:00,000,absent",
+            "2027-01-01T03:00:00-03:00,000,absent",
+            "2027-01-01T03:00:00-03:00,010,absent",
+            "2028-01-01T03:00:00-03:00,000,6"
+    })
+    void shouldExposeTemporalWarningFromRealService(String dateTime, String cst, String expected) throws Exception {
+        when(calculadoraService.calcularTributos(any(OperacaoInput.class))).thenReturn(ROCDomain.builder().build());
+        when(versaoAplicacaoService.getHeaders()).thenReturn(new HttpHeaders());
+        when(avisoDadosSimuladosService.getWarningDadosSimulados(any(OperacaoInput.class))).thenCallRealMethod();
+        var result = mockMvc.perform(post("/calculadora/regime-geral")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(buildRegimeGeralPayload(dateTime, cst)));
+        if ("absent".equals(expected)) {
+            result.andExpect(status().isOk()).andExpect(header().doesNotExist("x-warning-dados-simulados"));
+        } else {
+            result.andExpect(status().isOk()).andExpect(header().string("x-warning-dados-simulados", expected));
+        }
+    }
+
     /**
      * Monta o payload mínimo válido do endpoint de regime-geral para os testes.
      *
@@ -131,6 +154,10 @@ class OffsetDateTimeCustomDeserializerApiIntegrationTest {
      * @return JSON de entrada com os demais campos obrigatórios preenchidos
      */
     private static String buildRegimeGeralPayload(String dhFatoGerador) {
+        return buildRegimeGeralPayload(dhFatoGerador, "000");
+    }
+
+    private static String buildRegimeGeralPayload(String dhFatoGerador, String cst) {
         return """
                 {
                   "id": "6194602ea71cbf9431c236de4409d920",
@@ -142,7 +169,7 @@ class OffsetDateTimeCustomDeserializerApiIntegrationTest {
                     {
                       "numero": 1,
                       "ncm": "99999999",
-                      "cst": "000",
+                      "cst": "%s",
                       "cClassTrib": "000001",
                       "baseCalculo": 200,
                       "quantidade": 1,
@@ -150,6 +177,6 @@ class OffsetDateTimeCustomDeserializerApiIntegrationTest {
                     }
                   ]
                 }
-                """.formatted(dhFatoGerador);
+                """.formatted(dhFatoGerador, cst);
     }
 }

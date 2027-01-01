@@ -2093,11 +2093,11 @@ public interface DadosAbertosControllerOpenApi {
                         {
                             "valor": 0,
                             "inicioVigencia": "2026-01-01",
-                            "fimVigencia": "2026-12-31"
+                            "fimVigencia": "2027-02-28"
                         },
                         {
                             "valor": 100,
-                            "inicioVigencia": "2027-01-01"
+                            "inicioVigencia": "2027-03-01"
                         }
                     ]
                     """

@@ -29,7 +29,7 @@ class Teste_dadosabertos_9_classificacoesTributariasPorCst {
     @Test
     void teste_controller_consultarClassificacoesTributariasImpostoSeletivoPorCst() throws Exception {
         mockMvc.perform(get("/calculadora/dados-abertos/classificacoes-tributarias/imposto-seletivo/000")
-                .param("data", "2027-01-01")
+                .param("data", "2027-03-01")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()", greaterThan(0)));

@@ -6,6 +6,7 @@ package br.gov.serpro.rtc.domain.service.dadosabertos;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.Month;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -92,6 +93,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Service
 public class DadosAbertosService {
+
+    private static final LocalDate DATA_LIMITE_WARNING = LocalDate.of(2027, 12, 31);
 
     private final UfService ufService;
     private final MunicipioService municipioService;
@@ -695,12 +698,12 @@ public class DadosAbertosService {
         List<TransferenciaIBSDadosAbertosOutput> lista = new ArrayList<>();
         lista.add(TransferenciaIBSDadosAbertosOutput.builder()
                 .valor(BigDecimal.ZERO)
-                .inicioVigencia(LocalDate.of(2026, 1, 1))
-                .fimVigencia(LocalDate.of(2026, 12, 31))
+                .inicioVigencia(LocalDate.of(2026, Month.JANUARY, 1))
+                .fimVigencia(LocalDate.of(2027, Month.FEBRUARY, 28))
                 .build());
         lista.add(TransferenciaIBSDadosAbertosOutput.builder()
                 .valor(BigDecimal.valueOf(100))
-                .inicioVigencia(LocalDate.of(2027, 1, 1))
+                .inicioVigencia(LocalDate.of(2027, Month.MARCH, 1))
                 .fimVigencia(null)
                 .build());
         return lista;
@@ -745,9 +748,7 @@ public class DadosAbertosService {
     }
 
     public TipoWarningDadosSimulados getWarningDadosSimuladosPorData(LocalDate data) {
-        LocalDate dataLimite = LocalDate.of(2027, 1, 1);
-        
-        if (data.isBefore(dataLimite)) {
+        if (!data.isAfter(DATA_LIMITE_WARNING)) {
             return null;
         }
         

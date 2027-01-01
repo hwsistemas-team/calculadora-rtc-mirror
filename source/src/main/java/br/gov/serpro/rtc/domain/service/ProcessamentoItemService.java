@@ -57,7 +57,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ProcessamentoItemService {
 
-    private static final int ANO_LIMITE_SUPERIOR_ALIQUOTAS_NOMINAIS = 2027;
+    private static final int ANO_LIMITE_SUPERIOR_ALIQUOTAS_NOMINAIS = 2028;
 
     private final CalculoTributoService calculoTributoService;
     private final TratamentoClassificacaoService tratamentoClassificacaoService;
@@ -156,7 +156,7 @@ public class ProcessamentoItemService {
 
         classificacaoTributariaCbsIbs = classificacaoTributariaService
                 .buscarClassificacaoTributariaCbsIbs(item.getCClassTrib(), data);
-        validarClassificacaoTributariaCbsIbs(classificacaoTributariaCbsIbs, item.getCst(), ncm, nbs);
+        validarClassificacaoTributariaCbsIbs(classificacaoTributariaCbsIbs, item.getCst());
         validarVinculoTipoDfe(tipoDfe, classificacaoTributariaCbsIbs, data);
         tratamentoClassificacaoCbsIbs = tratamentoClassificacaoService
                 .buscarTratamentoClassificacao(classificacaoTributariaCbsIbs.id(), data);
@@ -173,7 +173,7 @@ public class ProcessamentoItemService {
             tratamentoClassificacaoCbsIbsDesoneracao = tratamentoClassificacaoCbsIbs;
             classificacaoTributariaCbsIbs = classificacaoTributariaService
                     .buscarClassificacaoTributariaCbsIbs(cClassTrib, data);
-            validarClassificacaoTributariaCbsIbs(classificacaoTributariaCbsIbs, cst, ncm, nbs);
+            validarClassificacaoTributariaCbsIbs(classificacaoTributariaCbsIbs, cst);
             validarVinculoTipoDfe(tipoDfe, classificacaoTributariaCbsIbs, data);
             tratamentoClassificacaoCbsIbs = tratamentoClassificacaoService
                     .buscarTratamentoClassificacao(classificacaoTributariaCbsIbs.id(), data);
@@ -183,14 +183,17 @@ public class ProcessamentoItemService {
             temDesoneracao = true;
         } else {
             if (item.getTributacaoRegular() != null) {
-                //throw new DesoneracaoInformadaIndevidamenteException(cClassTrib, cst);
+                // O grupo de tributação regular não participa do cálculo aqui,
+                // mas sua classificação é resolvida e o CST é criticado mesmo
+                // sem tpDoc: REG-005 antes de REG-006, que antecede o vínculo
+                // com DFe. A variável local evita sobrescrever a classificação
+                // principal (ainda usada na nomenclatura).
+                ClassificacaoTributariaDTO classificacaoTributariaRegular = classificacaoTributariaService
+                        .buscarClassificacaoTributariaCbsIbs(item.getTributacaoRegular().getCClassTrib(), data);
+                validarClassificacaoTributariaCbsIbs(classificacaoTributariaRegular,
+                        item.getTributacaoRegular().getCst());
                 if (tipoDfe != null) {
-                    // O grupo de tributação regular não participa do cálculo neste
-                    // caso, mas o vínculo do seu cClassTrib com o tipo de DFe é
-                    // validado quando tpDoc é informado.
-                    validarVinculoTipoDfe(tipoDfe, classificacaoTributariaService
-                            .buscarClassificacaoTributariaCbsIbs(item.getTributacaoRegular().getCClassTrib(), data),
-                            data);
+                    validarVinculoTipoDfe(tipoDfe, classificacaoTributariaRegular, data);
                 }
             }
         }
@@ -447,8 +450,8 @@ public class ProcessamentoItemService {
 
     /**
      * Valida o grupo aliquotasNominais conforme o ano do fato gerador:
-     * proibido até 2026 (inclusive), pois a calculadora resolve as alíquotas
-     * vigentes; obrigatório (cbs, ibsEstadual e ibsMunicipal) a partir de 2027
+     * proibido até 2027 (inclusive), pois a calculadora resolve as alíquotas
+     * vigentes; obrigatório (cbs, ibsEstadual e ibsMunicipal) a partir de 2028
      * quando o CST do item exige o grupo IBS/CBS.
      */
     private void validarAliquotasNominais(ItemOperacaoInput item, LocalDate data) {
@@ -579,12 +582,7 @@ public class ProcessamentoItemService {
         return str == null || str.trim().isEmpty();
     }
 
-    private void validarClassificacaoTributariaCbsIbs(ClassificacaoTributariaDTO classificacaoTributaria, String cst, String ncm, String nbs) {
-
-        // sob demanda da plataforma
-        if (isNullOrEmpty(ncm) && isNullOrEmpty(nbs)) {
-            return;
-        }
+    private void validarClassificacaoTributariaCbsIbs(ClassificacaoTributariaDTO classificacaoTributaria, String cst) {
 
         // A coluna CLTR_NOMENCLATURA não participa mais das validações: a
         // exigência/permissão de NCM/NBS é dirigida pelos anexos

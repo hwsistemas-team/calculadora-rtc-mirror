@@ -12,10 +12,6 @@
       "baseCalculo": 2315.79,
       "quantidade": 1,
       "unidade": "UN",
-      "tributacaoRegular": {
-        "cst": "000",
-        "cClassTrib": "000000"
-      },
       "cClassTrib": "000001"
     },
     {
@@ -25,10 +21,6 @@
       "baseCalculo": 690.52,
       "quantidade": 1,
       "unidade": "UN",
-      "tributacaoRegular": {
-        "cst": "000",
-        "cClassTrib": "000000"
-      },
       "cClassTrib": "000001"
     }
   ]

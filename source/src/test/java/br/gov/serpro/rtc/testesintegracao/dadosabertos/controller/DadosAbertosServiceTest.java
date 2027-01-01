@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
+import br.gov.serpro.rtc.domain.model.enumeration.TipoWarningDadosSimulados;
 import br.gov.serpro.rtc.domain.service.dadosabertos.DadosAbertosService;
 import br.gov.serpro.rtc.domain.service.exception.AliquotaNaoEncontradaException;
 
@@ -24,9 +25,9 @@ import br.gov.serpro.rtc.domain.service.exception.AliquotaNaoEncontradaException
 @ActiveProfiles("testes")
 class DadosAbertosServiceTest {
 
-    private static final LocalDate DATA = LocalDate.parse("2027-01-01");
-    // Alíquotas de referência/padrão só existem em lei até 2026; a partir de
-    // 2027 a consulta de alíquotas é criticada.
+    // Primeira data após o fim das vigências das alíquotas de referência (CBS e IBS até 31/12/2027).
+    private static final LocalDate DATA = LocalDate.parse("2028-01-01");
+    // Datas de referência para os limites temporais dos avisos.
     private static final LocalDate DATA_COM_ALIQUOTAS_EM_LEI = LocalDate.parse("2026-01-01");
     private static final String NCM = "09024000";
     private static final String NBS = "102020000";
@@ -170,23 +171,30 @@ class DadosAbertosServiceTest {
     }
 
     @Test
-    void consultarAliquotaUniaoSemAliquotaDefinidaEmLei() {
-        // A partir de 2027 as alíquotas de referência não existem em lei e não
-        // são mais divulgadas pela calculadora.
+    void consultarAliquotaUniaoAposAsVigencias() {
         assertThatThrownBy(() -> dadosAbertosService.consultarAliquota(2L, null, null, DATA))
                 .isInstanceOf(AliquotaNaoEncontradaException.class);
     }
 
     @Test
-    void consultarAliquotaUfSemAliquotaDefinidaEmLei() {
+    void consultarAliquotaUfAposAsVigencias() {
         assertThatThrownBy(() -> dadosAbertosService.consultarAliquota(3L, CODIGO_UF, null, DATA))
                 .isInstanceOf(AliquotaNaoEncontradaException.class);
     }
 
     @Test
-    void consultarAliquotaMunicipioSemAliquotaDefinidaEmLei() {
+    void consultarAliquotaMunicipioAposAsVigencias() {
         assertThatThrownBy(() -> dadosAbertosService.consultarAliquota(4L, null, CODIGO_MUNICIPIO, DATA))
                 .isInstanceOf(AliquotaNaoEncontradaException.class);
+    }
+
+    @Test
+    void warningDadosAbertosRespeitaLimiteTemporal() {
+        assertThat(dadosAbertosService.getWarningDadosSimuladosPorData(LocalDate.of(2026, 12, 31))).isNull();
+        assertThat(dadosAbertosService.getWarningDadosSimuladosPorData(LocalDate.of(2027, 1, 1))).isNull();
+        assertThat(dadosAbertosService.getWarningDadosSimuladosPorData(LocalDate.of(2027, 12, 31))).isNull();
+        assertThat(dadosAbertosService.getWarningDadosSimuladosPorData(LocalDate.of(2028, 1, 1)))
+                .isEqualTo(TipoWarningDadosSimulados.CASO_GERAL);
     }
 
     @Test

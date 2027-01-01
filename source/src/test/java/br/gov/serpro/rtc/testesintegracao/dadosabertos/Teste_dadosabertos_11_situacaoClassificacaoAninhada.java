@@ -133,7 +133,7 @@ class Teste_dadosabertos_11_situacaoClassificacaoAninhada {
     @Test
     void teste_controller_is_semSiglaDfe_dataValida() throws Exception {
         mockMvc.perform(get(URI_IS)
-                .param("data", "2027-01-01")
+                .param("data", "2027-03-01")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", notNullValue()))

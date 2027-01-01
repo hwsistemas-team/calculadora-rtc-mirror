@@ -90,7 +90,7 @@ public final class ItemOperacaoInput implements SerializationVisibility {
     private ComponentesBaseCalculoInput gComponentesBC;
 
 	@Valid
-	@Schema(name = "aliquotasNominais", description = "Alíquotas nominais aplicáveis à operação. Obrigatório para operações a partir de 01/01/2027 e proibido antes dessa data")
+	@Schema(name = "aliquotasNominais", description = "Alíquotas nominais aplicáveis à operação. Obrigatório para operações a partir de 01/01/2028 e proibido antes dessa data")
 	private AliquotasNominaisInput aliquotasNominais;
 	
 	/**

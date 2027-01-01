@@ -6,7 +6,7 @@
 
 ## Status
 
-> Aceito
+> Substituído. As migrações foram centralizadas fora da API e o SQLite é distribuído via bucket.
 
 ## Contexto
 

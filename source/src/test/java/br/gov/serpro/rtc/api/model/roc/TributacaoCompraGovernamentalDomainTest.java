@@ -9,6 +9,8 @@ import static br.gov.serpro.rtc.api.model.input.calculadora.enumeration.TipoEnte
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static java.math.BigDecimal.ZERO;
+import static java.time.Month.JANUARY;
+import static java.time.Month.MARCH;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -108,22 +110,21 @@ class TributacaoCompraGovernamentalDomainTest {
 	}
 
 	@Test
-	void deveRetornarMesmaInstanciaAntesDe2027() {
+	void deveRetornarMesmaInstanciaAntesDeMarco2027() {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(ESTADO, new BigDecimal("25"), LocalDate.of(2026, 12, 31), VBC);
-
+		var resultado = domain.getValoresEfetivos(ESTADO, new BigDecimal("25"), LocalDate.of(2027, MARCH, 1).minusDays(1), VBC);
 		assertThat(resultado).isSameAs(domain);
 	}
 
-	@ParameterizedTest(name = "União - ano={0}, transferencia={1}%")
+	@ParameterizedTest(name = "União - data={0}, transferencia={1}%")
 	@MethodSource("cenariosUniaoPorAno")
-	void deveConcentrarTudoNaCbsQuandoUniaoCompraAPartirDe2027(int ano, BigDecimal pTransferenciaCBS,
+	void deveConcentrarTudoNaCbsQuandoUniaoCompraAPartirDe2027(LocalDate data, BigDecimal pTransferenciaCBS,
 			BigDecimal esperadoPAliqCBS, BigDecimal esperadoVTribCBS, BigDecimal esperadoPAliqIBSUF,
 			BigDecimal esperadoVTribIBSUF, BigDecimal esperadoPAliqIBSMun, BigDecimal esperadoVTribIBSMun) {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(UNIAO, pTransferenciaCBS, LocalDate.of(ano, 1, 1), VBC);
+		var resultado = domain.getValoresEfetivos(UNIAO, pTransferenciaCBS, data, VBC);
 
 		assertSomasConservadas(domain, resultado);
 
@@ -131,14 +132,14 @@ class TributacaoCompraGovernamentalDomainTest {
 				esperadoPAliqIBSMun, esperadoVTribIBSMun);
 	}
 
-	@ParameterizedTest(name = "Estado - ano={0}, transferencia={1}%")
+	@ParameterizedTest(name = "Estado - data={0}, transferencia={1}%")
 	@MethodSource("cenariosEstadoPorAno")
-	void deveTransferirParaUfQuandoEstadoCompraAPartirDe2027(int ano, BigDecimal pTransferenciaCBS,
+	void deveTransferirParaUfQuandoEstadoCompraAPartirDe2027(LocalDate data, BigDecimal pTransferenciaCBS,
 			BigDecimal esperadoPAliqCBS, BigDecimal esperadoVTribCBS, BigDecimal esperadoPAliqIBSUF,
 			BigDecimal esperadoVTribIBSUF, BigDecimal esperadoPAliqIBSMun, BigDecimal esperadoVTribIBSMun) {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(ESTADO, pTransferenciaCBS, LocalDate.of(ano, 1, 1), VBC);
+		var resultado = domain.getValoresEfetivos(ESTADO, pTransferenciaCBS, data, VBC);
 
 		assertSomasConservadas(domain, resultado);
 
@@ -146,14 +147,14 @@ class TributacaoCompraGovernamentalDomainTest {
 				esperadoPAliqIBSMun, esperadoVTribIBSMun);
 	}
 
-	@ParameterizedTest(name = "Município - ano={0}, transferencia={1}%")
+	@ParameterizedTest(name = "Município - data={0}, transferencia={1}%")
 	@MethodSource("cenariosMunicipioPorAno")
-	void deveTransferirParaMunicipioQuandoMunicipioCompraAPartirDe2027(int ano, BigDecimal pTransferenciaCBS,
+	void deveTransferirParaMunicipioQuandoMunicipioCompraAPartirDe2027(LocalDate data, BigDecimal pTransferenciaCBS,
 			BigDecimal esperadoPAliqCBS, BigDecimal esperadoVTribCBS, BigDecimal esperadoPAliqIBSUF,
 			BigDecimal esperadoVTribIBSUF, BigDecimal esperadoPAliqIBSMun, BigDecimal esperadoVTribIBSMun) {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(MUNICIPIO, pTransferenciaCBS, LocalDate.of(ano, 1, 1), VBC);
+		var resultado = domain.getValoresEfetivos(MUNICIPIO, pTransferenciaCBS, data, VBC);
 
 		assertSomasConservadas(domain, resultado);
 
@@ -161,14 +162,14 @@ class TributacaoCompraGovernamentalDomainTest {
 				esperadoPAliqIBSMun, esperadoVTribIBSMun);
 	}
 
-	@ParameterizedTest(name = "Distrito Federal - ano={0}, transferencia={1}%")
+	@ParameterizedTest(name = "Distrito Federal - data={0}, transferencia={1}%")
 	@MethodSource("cenariosEstadoPorAno")
-	void deveTransferirParaMunicipioQuandoDistritoFederalCompraAPartirDe2027(int ano, BigDecimal pTransferenciaCBS,
+	void deveTransferirParaMunicipioQuandoDistritoFederalCompraAPartirDe2027(LocalDate data, BigDecimal pTransferenciaCBS,
 			BigDecimal esperadoPAliqCBS, BigDecimal esperadoVTribCBS, BigDecimal esperadoPAliqIBSUF,
 			BigDecimal esperadoVTribIBSUF, BigDecimal esperadoPAliqIBSMun, BigDecimal esperadoVTribIBSMun) {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(DISTRITO_FEDERAL, pTransferenciaCBS, LocalDate.of(ano, 1, 1), VBC);
+		var resultado = domain.getValoresEfetivos(DISTRITO_FEDERAL, pTransferenciaCBS, data, VBC);
 
 		assertSomasConservadas(domain, resultado);
 
@@ -176,14 +177,14 @@ class TributacaoCompraGovernamentalDomainTest {
 				esperadoPAliqIBSMun, esperadoVTribIBSMun);
 	}
 	
-	@ParameterizedTest(name = "Consórcio Público - ano={0}, transferencia={1}%")
+	@ParameterizedTest(name = "Consórcio Público - data={0}, transferencia={1}%")
 	@MethodSource("cenariosMunicipioPorAno")
-	void deveTransferirParaMunicipioQuandoConsorcioPublicoCompraAPartirDe2027(int ano, BigDecimal pTransferenciaCBS,
+	void deveTransferirParaMunicipioQuandoConsorcioPublicoCompraAPartirDe2027(LocalDate data, BigDecimal pTransferenciaCBS,
 			BigDecimal esperadoPAliqCBS, BigDecimal esperadoVTribCBS, BigDecimal esperadoPAliqIBSUF,
 			BigDecimal esperadoVTribIBSUF, BigDecimal esperadoPAliqIBSMun, BigDecimal esperadoVTribIBSMun) {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(CONSORCIO_PUBLICO, pTransferenciaCBS, LocalDate.of(ano, 1, 1), VBC);
+		var resultado = domain.getValoresEfetivos(CONSORCIO_PUBLICO, pTransferenciaCBS, data, VBC);
 
 		assertSomasConservadas(domain, resultado);
 
@@ -191,14 +192,14 @@ class TributacaoCompraGovernamentalDomainTest {
 				esperadoPAliqIBSMun, esperadoVTribIBSMun);
 	}
 	
-	@ParameterizedTest(name = "Comitê Gestor IBS - ano={0}, transferencia={1}%")
+	@ParameterizedTest(name = "Comitê Gestor IBS - data={0}, transferencia={1}%")
 	@MethodSource("cenariosMunicipioPorAno")
-	void deveTransferirParaMunicipioQuandoComiteGestorIbsCompraAPartirDe2027(int ano, BigDecimal pTransferenciaCBS,
+	void deveTransferirParaMunicipioQuandoComiteGestorIbsCompraAPartirDe2027(LocalDate data, BigDecimal pTransferenciaCBS,
 			BigDecimal esperadoPAliqCBS, BigDecimal esperadoVTribCBS, BigDecimal esperadoPAliqIBSUF,
 			BigDecimal esperadoVTribIBSUF, BigDecimal esperadoPAliqIBSMun, BigDecimal esperadoVTribIBSMun) {
 		var domain = criarDomainBase();
 
-		var resultado = domain.getValoresEfetivos(COMITE_GESTOR_IBS, pTransferenciaCBS, LocalDate.of(ano, 1, 1), VBC);
+		var resultado = domain.getValoresEfetivos(COMITE_GESTOR_IBS, pTransferenciaCBS, data, VBC);
 
 		assertSomasConservadas(domain, resultado);
 
@@ -208,35 +209,35 @@ class TributacaoCompraGovernamentalDomainTest {
 
 	private static Stream<Arguments> cenariosUniaoPorAno() {
 		return Stream.of(
-				Arguments.of(2027, new BigDecimal("0"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2028, new BigDecimal("0"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2029, new BigDecimal("10"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2030, new BigDecimal("20"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2031, new BigDecimal("30"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2032, new BigDecimal("40"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2033, new BigDecimal("100"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")));
+				Arguments.of(LocalDate.of(2027, MARCH, 1), new BigDecimal("0"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2028, JANUARY, 1), new BigDecimal("0"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2029, JANUARY, 1), new BigDecimal("10"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2030, JANUARY, 1), new BigDecimal("20"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2031, JANUARY, 1), new BigDecimal("30"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2032, JANUARY, 1), new BigDecimal("40"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2033, JANUARY, 1), new BigDecimal("100"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00")));
 	}
 
 	private static Stream<Arguments> cenariosEstadoPorAno() {
 		return Stream.of(
-				Arguments.of(2027, new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("15.00"), new BigDecimal("150.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2028, new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("15.00"), new BigDecimal("150.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2029, new BigDecimal("10"), new BigDecimal("18.00"), new BigDecimal("180.00"), new BigDecimal("17.00"), new BigDecimal("170.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2030, new BigDecimal("20"), new BigDecimal("16.00"), new BigDecimal("160.00"), new BigDecimal("19.00"), new BigDecimal("190.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2031, new BigDecimal("30"), new BigDecimal("14.00"), new BigDecimal("140.00"), new BigDecimal("21.00"), new BigDecimal("210.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2032, new BigDecimal("40"), new BigDecimal("12.00"), new BigDecimal("120.00"), new BigDecimal("23.00"), new BigDecimal("230.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
-				Arguments.of(2033, new BigDecimal("100"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00")));
+				Arguments.of(LocalDate.of(2027, MARCH, 1), new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("15.00"), new BigDecimal("150.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2028, JANUARY, 1), new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("15.00"), new BigDecimal("150.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2029, JANUARY, 1), new BigDecimal("10"), new BigDecimal("18.00"), new BigDecimal("180.00"), new BigDecimal("17.00"), new BigDecimal("170.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2030, JANUARY, 1), new BigDecimal("20"), new BigDecimal("16.00"), new BigDecimal("160.00"), new BigDecimal("19.00"), new BigDecimal("190.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2031, JANUARY, 1), new BigDecimal("30"), new BigDecimal("14.00"), new BigDecimal("140.00"), new BigDecimal("21.00"), new BigDecimal("210.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2032, JANUARY, 1), new BigDecimal("40"), new BigDecimal("12.00"), new BigDecimal("120.00"), new BigDecimal("23.00"), new BigDecimal("230.00"), new BigDecimal("0.00"), new BigDecimal("0.00")),
+				Arguments.of(LocalDate.of(2033, JANUARY, 1), new BigDecimal("100"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("35.00"), new BigDecimal("350.00"), new BigDecimal("0.00"), new BigDecimal("0.00")));
 	}
 
 	private static Stream<Arguments> cenariosMunicipioPorAno() {
 		return Stream.of(
-				Arguments.of(2027, new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("15.00"), new BigDecimal("150.00")),
-				Arguments.of(2028, new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("15.00"), new BigDecimal("150.00")),
-				Arguments.of(2029, new BigDecimal("10"), new BigDecimal("18.00"), new BigDecimal("180.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("17.00"), new BigDecimal("170.00")),
-				Arguments.of(2030, new BigDecimal("20"), new BigDecimal("16.00"), new BigDecimal("160.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("19.00"), new BigDecimal("190.00")),
-				Arguments.of(2031, new BigDecimal("30"), new BigDecimal("14.00"), new BigDecimal("140.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("21.00"), new BigDecimal("210.00")),
-				Arguments.of(2032, new BigDecimal("40"), new BigDecimal("12.00"), new BigDecimal("120.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("23.00"), new BigDecimal("230.00")),
-				Arguments.of(2033, new BigDecimal("100"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("35.00"), new BigDecimal("350.00")));
+				Arguments.of(LocalDate.of(2027, MARCH, 1), new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("15.00"), new BigDecimal("150.00")),
+				Arguments.of(LocalDate.of(2028, JANUARY, 1), new BigDecimal("0"), new BigDecimal("20.00"), new BigDecimal("200.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("15.00"), new BigDecimal("150.00")),
+				Arguments.of(LocalDate.of(2029, JANUARY, 1), new BigDecimal("10"), new BigDecimal("18.00"), new BigDecimal("180.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("17.00"), new BigDecimal("170.00")),
+				Arguments.of(LocalDate.of(2030, JANUARY, 1), new BigDecimal("20"), new BigDecimal("16.00"), new BigDecimal("160.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("19.00"), new BigDecimal("190.00")),
+				Arguments.of(LocalDate.of(2031, JANUARY, 1), new BigDecimal("30"), new BigDecimal("14.00"), new BigDecimal("140.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("21.00"), new BigDecimal("210.00")),
+				Arguments.of(LocalDate.of(2032, JANUARY, 1), new BigDecimal("40"), new BigDecimal("12.00"), new BigDecimal("120.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("23.00"), new BigDecimal("230.00")),
+				Arguments.of(LocalDate.of(2033, JANUARY, 1), new BigDecimal("100"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("35.00"), new BigDecimal("350.00")));
 	}
 
 	private void assertResultado(TributacaoCompraGovernamentalDomain resultado, BigDecimal esperadoPAliqCBS,

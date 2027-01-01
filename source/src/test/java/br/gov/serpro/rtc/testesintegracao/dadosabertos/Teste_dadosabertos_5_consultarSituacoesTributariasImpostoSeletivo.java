@@ -30,7 +30,7 @@ class Teste_dadosabertos_5_consultarSituacoesTributariasImpostoSeletivo {
     void teste_controller_consultarSituacoesTributariasImpostoSeletivo()
             throws Exception {
         mockMvc.perform(get("/calculadora/dados-abertos/situacoes-tributarias/imposto-seletivo")
-                .param("data", "2027-01-01")
+                .param("data", "2027-03-01")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.length()", greaterThan(0)));

@@ -28,7 +28,7 @@ class Teste_dadosabertos_6_consultarNcm {
     @Test
     void teste_controller_consultarNcm() throws Exception {
         mockMvc.perform(get("/calculadora/dados-abertos/ncm")
-                .param("data", "2027-01-01")
+                .param("data", "2027-03-01")
                 .param("ncm", "24021000")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is2xxSuccessful())

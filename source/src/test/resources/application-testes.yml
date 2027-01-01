@@ -2,6 +2,14 @@ application:
   module: api-regime-geral
   db:
     filename: calculadora-pro.db
+    download:
+      # Se ausente no diretório de teste, obtém o banco do bucket OBS DES;
+      # banco existente é preservado. URL sobrescrevível por API_CALC_DB_DOWNLOAD_URL.
+      url: ${API_CALC_DB_DOWNLOAD_URL:https://obs-13277-calc-des.obsv3.br-df-1.hcs.serpro.gov.br/banco-de-dados/des}
+      target-dir: ${API_CALC_DB_DOWNLOAD_TARGET_DIR:calculadora/db}
+      connect-timeout: 5s
+      read-timeout: 30s
+      tentativas: ${API_CALC_DB_DOWNLOAD_TENTATIVAS:3}
   ibs:
     enabled: true
   memoriacalculo:
@@ -14,7 +22,7 @@ spring:
     activate:
       on-profile: testes
   datasource:
-    url: jdbc:sqlite:file:./calculadora/db/${application.db.filename}?mode=ro&date_class=TEXT&date_string_format=yyyy-MM-dd
+    url: jdbc:sqlite:file:${application.db.download.target-dir}/${application.db.filename}?mode=ro&date_class=TEXT&date_string_format=yyyy-MM-dd
     username: sa
     password: 
     driverClassName: org.sqlite.JDBC

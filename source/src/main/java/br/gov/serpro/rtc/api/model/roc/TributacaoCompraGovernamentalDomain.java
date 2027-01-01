@@ -5,6 +5,7 @@ import static java.math.BigDecimal.ZERO;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Month;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -106,8 +107,8 @@ public class TributacaoCompraGovernamentalDomain implements SerializationVisibil
         Objects.requireNonNull(dataFatoGerador, "Data do fato gerador obrigatória");
         Objects.requireNonNull(pTransferenciaCBS, "Percentual de transferência da CBS obrigatória");
 
-        if (dataFatoGerador.isBefore(LocalDate.of(2027, 1, 1))) {
-            // antes de 2027, cada um fica com os seus proprios valores
+        if (dataFatoGerador.isBefore(LocalDate.of(2027, Month.MARCH, 1))) {
+            // antes de 01/03/2027, cada um fica com os seus proprios valores
             return this;
         }
 

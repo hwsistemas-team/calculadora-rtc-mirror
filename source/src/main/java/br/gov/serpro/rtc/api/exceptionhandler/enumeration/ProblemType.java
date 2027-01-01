@@ -256,12 +256,12 @@ public enum ProblemType {
     ALIQUOTAS_NOMINAIS_INFORMADAS_INDEVIDAMENTE(AliquotasNominaisInformadasIndevidamenteException.class,
             "Alíquotas nominais informadas indevidamente", "aliquotas-nominais-informadas-indevidamente",
             new CodigoErro("REG-036", "aliquotasNominais", EstadoItemEnum.INCONSISTENCIA_ENTRADA),
-            "As alíquotas nominais não podem ser informadas para fato gerador anterior a 01/01/2027, pois a calculadora resolve as alíquotas vigentes."),
+            "As alíquotas nominais não podem ser informadas para fato gerador anterior a 01/01/2028, pois a calculadora resolve as alíquotas vigentes."),
 
     ALIQUOTAS_NOMINAIS_NAO_INFORMADAS(AliquotasNominaisNaoInformadasException.class,
             "Alíquotas nominais não informadas", "aliquotas-nominais-nao-informadas",
             new CodigoErro("REG-037", "aliquotasNominais", EstadoItemEnum.INCONSISTENCIA_ENTRADA),
-            "As alíquotas nominais (cbs, ibsEstadual e ibsMunicipal) devem ser informadas para fato gerador a partir de 01/01/2027."),
+            "As alíquotas nominais (cbs, ibsEstadual e ibsMunicipal) devem ser informadas para fato gerador a partir de 01/01/2028."),
     
     TIPO_DFE_NAO_TRATADO(TipoDfeNaoTratadoException.class,
 			"Tipo de documento fiscal não tratado", "tipo-dfe-nao-tratado",

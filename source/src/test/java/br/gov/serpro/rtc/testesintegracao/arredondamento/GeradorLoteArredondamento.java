@@ -23,7 +23,7 @@ import java.util.Random;
  *   <li>bases de R$ 0,01 a R$ 10.000.000,00 em escala logarítmica, mais uma parcela de valores
  *       pequenos e uma parcela montada para cair em empate exato (terceira casa igual a 5) ou
  *       em quase empate no valor de um dos tributos;</li>
- *   <li>2026 com as alíquotas do banco e 2027 em diante com alíquotas informadas de até 4
+ *   <li>até 2027 com as alíquotas do banco e 2028 em diante com alíquotas informadas de até 4
  *       casas;</li>
  *   <li>classificações com redução de alíquota, redução de base, diferimento e tributação
  *       regular;</li>
@@ -100,7 +100,7 @@ public final class GeradorLoteArredondamento {
             { "4313409", "RS" },
             { "1200013", "AC" } };
 
-    private static final int[] ANOS_COMPRA_GOV = { 2027, 2028, 2029, 2030, 2031, 2032, 2033 };
+    private static final int[] ANOS_COMPRA_GOV = { 2027 };
 
     /**
      * Códigos de {@code tpEnteGov} sorteados: União (1), Estado (2) e Município (4) com o mesmo
@@ -127,10 +127,10 @@ public final class GeradorLoteArredondamento {
         final Random r = new Random(semente * 1_000_003L + indice);
         final int sorteio = r.nextInt(100);
         if (sorteio < 30) {
-            return nota(indice, "2026-banco", r, 2026, true, CLASSIFICACOES_NFE, false, 0);
+            return nota(indice, "2027-banco", r, 2027, true, CLASSIFICACOES_NFE, false, 0);
         }
         if (sorteio < 60) {
-            return nota(indice, "2027-informada", r, 2027, true, CLASSIFICACOES_NFE, false, 0);
+            return nota(indice, "2028-informada", r, 2028, true, CLASSIFICACOES_NFE, false, 0);
         }
         if (sorteio < 80) {
             final int ano = ANOS_COMPRA_GOV[r.nextInt(ANOS_COMPRA_GOV.length)];
@@ -138,15 +138,15 @@ public final class GeradorLoteArredondamento {
             return nota(indice, "compra-gov-" + ano + "-ente" + ente, r, ano, true, CLASSIFICACOES_NFE, false, ente);
         }
         if (sorteio < 90) {
-            final int ano = r.nextBoolean() ? 2026 : 2027;
+            final int ano = r.nextBoolean() ? 2027 : 2028;
             return nota(indice, "sem-tpdoc-" + ano, r, ano, false, CLASSIFICACOES_SEM_TPDOC, false, 0);
         }
-        return nota(indice, "imposto-seletivo-2027", r, 2027, true, CLASSIFICACOES_NFE, true, 0);
+        return nota(indice, "imposto-seletivo-2028", r, 2028, true, CLASSIFICACOES_NFE, true, 0);
     }
 
     private static Nota nota(int indice, String perfil, Random r, int ano, boolean comTpDoc,
             List<Classificacao> classificacoes, boolean comImpostoSeletivo, int enteGov) {
-        final boolean aliquotasInformadas = ano >= 2027;
+        final boolean aliquotasInformadas = ano >= 2028;
         final String[] local = LOCAIS[r.nextInt(LOCAIS.length)];
         final int quantidadeItens = 1 + r.nextInt(20);
 
@@ -168,7 +168,7 @@ public final class GeradorLoteArredondamento {
             }
             final BigDecimal[] trio;
             if (!aliquotasInformadas) {
-                // 2026: alíquotas do banco (CBS 0,9%; IBS UF 0,1%; IBS Mun 0%)
+                // Até 2027: alíquotas do banco (CBS 0,9%; IBS UF 0,1%; IBS Mun 0%)
                 trio = new BigDecimal[] { new BigDecimal("0.9"), new BigDecimal("0.1"), BigDecimal.ZERO };
             } else {
                 trio = trioUnico ? trioNota : sortearAliquotas(r);

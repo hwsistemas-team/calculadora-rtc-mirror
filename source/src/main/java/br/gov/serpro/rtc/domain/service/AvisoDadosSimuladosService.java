@@ -21,14 +21,16 @@ import lombok.RequiredArgsConstructor;
 @Service
 public class AvisoDadosSimuladosService {
 
+    private static final LocalDate LIMITE_ALIQUOTAS_FICTICIAS = LocalDate.of(2027, Month.JANUARY, 1);
+	private static final LocalDate DATA_LIMITE_WARNING = LocalDate.of(2027, 12, 31);
+
     public TipoWarningDadosSimulados getWarningDadosSimulados(OperacaoInput operacao) {
         LocalDate dataFatoGerador = operacao.getFatoGeradorAplicavel();
-        
-        final var dataApos2026 = dataFatoGerador.isAfter(LocalDate.of(2026, Month.DECEMBER, 31));
-		if (dataApos2026) {
+
+        if (dataFatoGerador.isAfter(DATA_LIMITE_WARNING)) {
             return TipoWarningDadosSimulados.CASO_CALCULOS_SIMULADOS;
-        } 
-        
+        }
+
         boolean temComprasGovernamentais = false;
         boolean temImpostoSeletivo = false;
         boolean temAliquotasFicticias = false;
@@ -46,10 +48,14 @@ public class AvisoDadosSimuladosService {
             // TODO: Implementar lógica para detectar compras governamentais
         }
         
-        if (temAliquotasFicticias && dataFatoGerador.isAfter(LocalDate.of(2025, 12, 31))) {
+        if (temAliquotasFicticias && dataFatoGerador.isAfter(LocalDate.of(2025, 12, 31)) && dataFatoGerador.isBefore(LIMITE_ALIQUOTAS_FICTICIAS)) {
             return TipoWarningDadosSimulados.CASO_ALIQUOTAS_FICTICIAS;
         }
-        
+
+        if (dataFatoGerador.getYear() == DATA_LIMITE_WARNING.getYear()) {
+            return null;
+        }
+
         if (dataFatoGerador.isBefore(LocalDate.of(2027, 1, 1))) {
             return null;
         }

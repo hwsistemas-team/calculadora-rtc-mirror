@@ -49,6 +49,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 public class PedagioService {
 
+    private static final LocalDate DATA_LIMITE_WARNING = LocalDate.of(2027, 12, 31);
+
     private final AliquotaPadraoService aliquotaPadraoService;
 
     private final UfService ufService;
@@ -176,9 +178,8 @@ public class PedagioService {
 
     public TipoWarningDadosSimulados getWarningDadosSimulados(PedagioInput operacao) {
         LocalDate dataOperacao = operacao.getDataHoraEmissao().toLocalDate();
-        LocalDate dataLimite = LocalDate.of(2027, 1, 1);
-        
-        if (dataOperacao.isBefore(dataLimite)) {
+
+        if (!dataOperacao.isAfter(DATA_LIMITE_WARNING)) {
             return null;
         }
         

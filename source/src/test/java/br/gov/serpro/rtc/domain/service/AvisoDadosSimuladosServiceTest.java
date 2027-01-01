@@ -16,7 +16,7 @@ import br.gov.serpro.rtc.api.model.input.OperacaoInput;
 import br.gov.serpro.rtc.api.model.input.ImpostoSeletivoInput;
 import br.gov.serpro.rtc.domain.model.enumeration.TipoWarningDadosSimulados;
 
-class CalculadoraServiceTest {
+class AvisoDadosSimuladosServiceTest {
 
     private static AvisoDadosSimuladosService avisoDadosSimuladosService;
 
@@ -39,13 +39,19 @@ class CalculadoraServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "010", "220", "221" })
-    void deveRetornarCasoAliquotasFicticiasParaQualquerData(String cst) {
-        Map<String, TipoWarningDadosSimulados> datasAte2026 = Map.of(
+    void deveRespeitarPeriodoDasAliquotasFicticias(String cst) {
+        OperacaoInput operacao2025 = new OperacaoInput();
+        operacao2025.setDhFatoGerador(OffsetDateTime.parse("2025-12-31T23:59:59-03:00"));
+        ItemOperacaoInput item2025 = new ItemOperacaoInput();
+        item2025.setCst(cst);
+        operacao2025.setItens(List.of(item2025));
+        assertThat(avisoDadosSimuladosService.getWarningDadosSimulados(operacao2025)).isNull();
+
+        Map<String, TipoWarningDadosSimulados> resultadosPorData = Map.of(
                 "2026-01-01T03:00:00-03:00", TipoWarningDadosSimulados.CASO_ALIQUOTAS_FICTICIAS,
                 "2026-12-31T23:59:59-03:00", TipoWarningDadosSimulados.CASO_ALIQUOTAS_FICTICIAS,
-                "2027-01-01T00:00:00-03:00", TipoWarningDadosSimulados.CASO_CALCULOS_SIMULADOS,
-                "2028-05-10T12:00:00-03:00", TipoWarningDadosSimulados.CASO_CALCULOS_SIMULADOS);
-        datasAte2026.forEach((data, expected) -> {
+                "2028-01-01T03:00:00-03:00", TipoWarningDadosSimulados.CASO_CALCULOS_SIMULADOS);
+        resultadosPorData.forEach((data, expected) -> {
             OperacaoInput operacao = new OperacaoInput();
             operacao.setDhFatoGerador(OffsetDateTime.parse(data));
             ItemOperacaoInput item = new ItemOperacaoInput();
@@ -57,6 +63,18 @@ class CalculadoraServiceTest {
                             cst, data)
                     .isEqualTo(expected);
             assertThat(resultado.getValor()).isEqualTo(expected.getValor());
+        });
+
+        List.of("2027-01-01T00:00:00-03:00", "2027-12-31T23:59:59-03:00").forEach(data -> {
+            OperacaoInput operacao = new OperacaoInput();
+            operacao.setDhFatoGerador(OffsetDateTime.parse(data));
+            ItemOperacaoInput item = new ItemOperacaoInput();
+            item.setCst(cst);
+            operacao.setItens(List.of(item));
+
+            assertThat(avisoDadosSimuladosService.getWarningDadosSimulados(operacao))
+                    .withFailMessage("Não deveria haver aviso para CST %s na data %s", cst, data)
+                    .isNull();
         });
     }
 
@@ -72,6 +90,12 @@ class CalculadoraServiceTest {
 
         TipoWarningDadosSimulados resultado = avisoDadosSimuladosService.getWarningDadosSimulados(operacao);
 
+        assertThat(resultado).isNull();
+        operacao.setDhFatoGerador(OffsetDateTime.parse("2027-12-31T23:59:59-03:00"));
+        resultado = avisoDadosSimuladosService.getWarningDadosSimulados(operacao);
+        assertThat(resultado).isNull();
+        operacao.setDhFatoGerador(OffsetDateTime.parse("2028-01-01T03:00:00-03:00"));
+        resultado = avisoDadosSimuladosService.getWarningDadosSimulados(operacao);
         assertThat(resultado).isEqualTo(TipoWarningDadosSimulados.CASO_CALCULOS_SIMULADOS);
         assertThat(resultado.getValor()).isEqualTo(6);
     }
@@ -87,6 +111,12 @@ class CalculadoraServiceTest {
 
         TipoWarningDadosSimulados resultado = avisoDadosSimuladosService.getWarningDadosSimulados(operacao);
 
+        assertThat(resultado).isNull();
+        operacao.setDhFatoGerador(OffsetDateTime.parse("2027-12-31T23:59:59-03:00"));
+        resultado = avisoDadosSimuladosService.getWarningDadosSimulados(operacao);
+        assertThat(resultado).isNull();
+        operacao.setDhFatoGerador(OffsetDateTime.parse("2028-01-01T03:00:00-03:00"));
+        resultado = avisoDadosSimuladosService.getWarningDadosSimulados(operacao);
         assertThat(resultado).isEqualTo(TipoWarningDadosSimulados.CASO_CALCULOS_SIMULADOS);
         assertThat(resultado.getValor()).isEqualTo(6);
     }

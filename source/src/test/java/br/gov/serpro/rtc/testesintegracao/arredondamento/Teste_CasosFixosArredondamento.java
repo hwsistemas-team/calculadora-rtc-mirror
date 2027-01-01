@@ -112,22 +112,22 @@ class Teste_CasosFixosArredondamento {
     @DisplayName("T5: compra da União, base 12,00 em 2027 — grupo principal pela alíquota redistribuída")
     void t5CompraDaUniao() throws Exception {
         final JsonNode r = calcular("T5");
-        assertThat(texto(r, "/oper/gCompraGov/pRedutor")).isEqualTo("0.00");
-        assertThat(texto(r, ITEM.formatted(0) + "/gCBS/pCBS")).isEqualTo("8.80");
-        assertThat(texto(r, ITEM.formatted(0) + "/gCBS/gRed/pAliqEfet")).isEqualTo("8.90");
-        assertThat(texto(r, ITEM.formatted(0) + "/gCBS/vCBS")).isEqualTo("1.07");
+        assertThat(texto(r, "/oper/gCompraGov/pRedutor")).isEqualTo("39.70");
+        assertThat(texto(r, ITEM.formatted(0) + "/gCBS/pCBS")).isEqualTo("10.40");
+        assertThat(texto(r, ITEM.formatted(0) + "/gCBS/gRed/pAliqEfet")).isEqualTo("6.3316");
+        assertThat(texto(r, ITEM.formatted(0) + "/gCBS/vCBS")).isEqualTo("0.76");
         assertThat(texto(r, ITEM.formatted(0) + "/gIBSUF/gRed/pAliqEfet")).isEqualTo("0.00");
         assertThat(texto(r, ITEM.formatted(0) + "/gIBSUF/vIBSUF")).isEqualTo("0.00");
         assertThat(texto(r, ITEM.formatted(0) + "/gIBSMun/gRed/pAliqEfet")).isEqualTo("0.00");
         assertThat(texto(r, ITEM.formatted(0) + "/gIBSMun/vIBSMun")).isEqualTo("0.00");
         assertThat(texto(r, ITEM.formatted(0) + "/vIBS")).isEqualTo("0.00");
-        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/pAliqCBS")).isEqualTo("8.80");
-        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/vTribCBS")).isEqualTo("1.06");
-        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/pAliqIBSUF")).isEqualTo("0.05");
-        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/vTribIBSUF")).isEqualTo("0.01");
-        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/pAliqIBSMun")).isEqualTo("0.05");
-        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/vTribIBSMun")).isEqualTo("0.01");
-        assertThat(texto(r, TOTAL + "/gCBS/vCBS")).isEqualTo("1.07");
+        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/pAliqCBS")).isEqualTo("6.2712");
+        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/vTribCBS")).isEqualTo("0.75");
+        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/pAliqIBSUF")).isEqualTo("0.0302");
+        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/vTribIBSUF")).isEqualTo("0.00");
+        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/pAliqIBSMun")).isEqualTo("0.0302");
+        assertThat(texto(r, ITEM.formatted(0) + "/gTribCompraGov/vTribIBSMun")).isEqualTo("0.00");
+        assertThat(texto(r, TOTAL + "/gCBS/vCBS")).isEqualTo("0.76");
     }
 
     @Test

@@ -3,6 +3,10 @@ package br.gov.serpro.rtc.testesintegracao.pedagio;
 import static br.gov.serpro.rtc.util.AssertUtils.isEqualByComparingTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +18,7 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.ObjectMapper;
 
 import br.gov.serpro.rtc.api.model.input.pedagio.PedagioInput;
+import br.gov.serpro.rtc.domain.model.enumeration.TipoWarningDadosSimulados;
 import br.gov.serpro.rtc.domain.service.pedagio.PedagioService;
 
 @SpringBootTest
@@ -26,6 +31,21 @@ class PedagioServiceTest {
 
     @Autowired
     private PedagioService pedagioService;
+
+    @Test
+    void warningDeveIniciarEm2028() {
+        final var input = new PedagioInput();
+        for (final var data : new LocalDate[] {
+                LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31) }) {
+            input.setDataHoraEmissao(OffsetDateTime.of(data.atTime(12, 0), ZoneOffset.UTC));
+            assertThat(pedagioService.getWarningDadosSimulados(input)).isNull();
+        }
+
+        input.setDataHoraEmissao(OffsetDateTime.of(LocalDate.of(2028, 1, 1).atTime(12, 0), ZoneOffset.UTC));
+        assertThat(pedagioService.getWarningDadosSimulados(input))
+                .isEqualTo(TipoWarningDadosSimulados.CASO_GERAL)
+                .extracting(TipoWarningDadosSimulados::getValor).isEqualTo(1);
+    }
 
     @Test
     void deveCalcularTributoPedagio(

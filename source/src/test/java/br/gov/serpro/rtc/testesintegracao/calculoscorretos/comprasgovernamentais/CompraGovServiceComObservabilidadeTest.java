@@ -41,7 +41,7 @@ class CompraGovServiceComObservabilidadeTest {
         assertThat(compraGov).isNotNull();
         assertThat(compraGov.getTpEnteGov()).isNotNull();
         assertThat(compraGov.getTpOperGov()).isNotNull();
-        isEqualByComparingTo(compraGov.getPRedutor(), "0.00");
+        isEqualByComparingTo(compraGov.getPRedutor(), "39.70");
 
         // objetos[0]
         final var objetos = roc.getObjetos();
@@ -51,81 +51,63 @@ class CompraGovServiceComObservabilidadeTest {
 
         final var trib = obj.getTribCalc();
 
-        // objetos[0].tribCalc.IS
-        final var is = trib.getIS();
-        isEqualByComparingTo(is.getVBCIS(), "200.00");
-        isEqualByComparingTo(is.getPIS(), "14.00");
-        isEqualByComparingTo(is.getPISEspec(), "21.30");
-        isEqualByComparingTo(is.getQTrib(), "1");
-        isEqualByComparingTo(is.getVIS(), "49.30");
-
         // objetos[0].tribCalc.IBSCBS.gIBSCBS
         final var g = trib.getIBSCBS().getGIBSCBS();
-        isEqualByComparingTo(g.getVBC(), "249.30");
+        isEqualByComparingTo(g.getVBC(), "200.00");
 
         // gIBSUF
         final var ibsUf = g.getGIBSUF();
-        isEqualByComparingTo(ibsUf.getPIBSUF(), "0.00");
+        isEqualByComparingTo(ibsUf.getPIBSUF(), "0.0500");
         isEqualByComparingTo(ibsUf.getGRed().getPRedAliq(), "0.00");
-        isEqualByComparingTo(ibsUf.getGRed().getPAliqEfet(), "0.00");
-        isEqualByComparingTo(ibsUf.getVIBSUF(), "0.00");
+        isEqualByComparingTo(ibsUf.getGRed().getPAliqEfet(), "0.0604");
+        isEqualByComparingTo(ibsUf.getVIBSUF(), "0.12");
 
         // gIBSMun
         final var ibsMun = g.getGIBSMun();
-        isEqualByComparingTo(ibsMun.getPIBSMun(), "0.00");
+        isEqualByComparingTo(ibsMun.getPIBSMun(), "0.0500");
         isEqualByComparingTo(ibsMun.getGRed().getPRedAliq(), "0.00");
         isEqualByComparingTo(ibsMun.getGRed().getPAliqEfet(), "0.00");
         isEqualByComparingTo(ibsMun.getVIBSMun(), "0.00");
 
-        isEqualByComparingTo(g.getVIBS(), "0.00");
+        isEqualByComparingTo(g.getVIBS(), "0.12");
 
         // gCBS
         final var cbs = g.getGCBS();
-        isEqualByComparingTo(cbs.getPCBS(), "0.00");
+        isEqualByComparingTo(cbs.getPCBS(), "10.4000");
         isEqualByComparingTo(cbs.getGRed().getPRedAliq(), "0.00");
-        isEqualByComparingTo(cbs.getGRed().getPAliqEfet(), "0.00");
-        isEqualByComparingTo(cbs.getVCBS(), "0.00");
-
-        // gTribRegular
-        final var reg = g.getGTribRegular();
-        isEqualByComparingTo(reg.getPAliqEfetRegIBSUF(), "1.08");
-        isEqualByComparingTo(reg.getVTribRegIBSUF(), "2.69");
-        isEqualByComparingTo(reg.getPAliqEfetRegIBSMun(), "0.00");
-        isEqualByComparingTo(reg.getVTribRegIBSMun(), "0.00");
-        isEqualByComparingTo(reg.getPAliqEfetRegCBS(), "3.06");
-        isEqualByComparingTo(reg.getVTribRegCBS(), "7.63");
+        isEqualByComparingTo(cbs.getGRed().getPAliqEfet(), "6.2712");
+        isEqualByComparingTo(cbs.getVCBS(), "12.54");
 
         // gTribCompraGov
         final var tcg = g.getGTribCompraGov();
-        isEqualByComparingTo(tcg.getPAliqIBSUF(), "0.00");
-        isEqualByComparingTo(tcg.getVTribIBSUF(), "0.00");
-        isEqualByComparingTo(tcg.getPAliqIBSMun(), "0.00");
-        isEqualByComparingTo(tcg.getVTribIBSMun(), "0.00");
-        isEqualByComparingTo(tcg.getPAliqCBS(), "0.00");
-        isEqualByComparingTo(tcg.getVTribCBS(), "0.00");
+        isEqualByComparingTo(tcg.getPAliqIBSUF(), "0.0302");
+        isEqualByComparingTo(tcg.getVTribIBSUF(), "0.06");
+        isEqualByComparingTo(tcg.getPAliqIBSMun(), "0.0302");
+        isEqualByComparingTo(tcg.getVTribIBSMun(), "0.06");
+        isEqualByComparingTo(tcg.getPAliqCBS(), "6.2712");
+        isEqualByComparingTo(tcg.getVTribCBS(), "12.54");
 
         // total.tribCalc
         final var tot = roc.getTotal().getTribCalc();
-        isEqualByComparingTo(tot.getISTot().getVIS(), "49.30");
 
         final var ibsCbsTot = tot.getIBSCBSTot();
-        isEqualByComparingTo(ibsCbsTot.getVBCIBSCBS(), "249.30");
+        isEqualByComparingTo(ibsCbsTot.getVBCIBSCBS(), "200.00");
 
         final var totIbs = ibsCbsTot.getGIBS();
         isEqualByComparingTo(totIbs.getGIBSUF().getVDif(), "0.00");
         isEqualByComparingTo(totIbs.getGIBSUF().getVDevTrib(), "0.00");
-        isEqualByComparingTo(totIbs.getGIBSUF().getVIBSUF(), "0.00");
+        isEqualByComparingTo(totIbs.getGIBSUF().getVIBSUF(), "0.12");
         isEqualByComparingTo(totIbs.getGIBSMun().getVDif(), "0.00");
         isEqualByComparingTo(totIbs.getGIBSMun().getVDevTrib(), "0.00");
         isEqualByComparingTo(totIbs.getGIBSMun().getVIBSMun(), "0.00");
-        isEqualByComparingTo(totIbs.getVIBS(), "0.00");
+        isEqualByComparingTo(totIbs.getVIBS(), "0.12");
         isEqualByComparingTo(totIbs.getVCredPres(), "0.00");
         isEqualByComparingTo(totIbs.getVCredPresCondSus(), "0.00");
 
         final var totCbs = ibsCbsTot.getGCBS();
         isEqualByComparingTo(totCbs.getVDif(), "0.00");
         isEqualByComparingTo(totCbs.getVDevTrib(), "0.00");
-        isEqualByComparingTo(totCbs.getVCBS(), "0.00");
+        isEqualByComparingTo(totCbs.getVCBS(), "12.54");
         isEqualByComparingTo(totCbs.getVCredPres(), "0.00");
         isEqualByComparingTo(totCbs.getVCredPresCondSus(), "0.00");
 

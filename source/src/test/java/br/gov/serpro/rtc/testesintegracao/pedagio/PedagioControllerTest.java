@@ -2,10 +2,15 @@ package br.gov.serpro.rtc.testesintegracao.pedagio;
 
 import static br.gov.serpro.rtc.util.AssertUtils.isEqualByComparingTo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +21,15 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.util.StreamUtils;
 
 import tools.jackson.databind.ObjectMapper;
 
 import br.gov.serpro.rtc.api.model.output.pedagio.PedagioOutput;
+import br.gov.serpro.rtc.api.model.input.pedagio.PedagioInput;
+import br.gov.serpro.rtc.domain.service.pedagio.PedagioService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -37,6 +45,30 @@ class PedagioControllerTest {
 
     @Value("classpath:entradas/pedagio/entrada.json")
     private Resource entradaJson;
+
+    @MockitoSpyBean
+    private PedagioService pedagioService;
+
+    @Test
+    void endpointIncluiWarningConformeDataDoPedagio() throws Exception {
+        doReturn(PedagioOutput.builder().build()).when(pedagioService).calcularCIBS(any(PedagioInput.class));
+        final var input = objectMapper.readValue(entradaJson.getInputStream(), PedagioInput.class);
+        for (final var data : new LocalDate[] {
+                LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31) }) {
+            input.setDataHoraEmissao(OffsetDateTime.of(data.atTime(12, 0), ZoneOffset.UTC));
+            assertWarningHeader(input, null);
+        }
+        input.setDataHoraEmissao(OffsetDateTime.of(LocalDate.of(2028, 1, 1).atTime(12, 0), ZoneOffset.UTC));
+        assertWarningHeader(input, "1");
+    }
+
+    private void assertWarningHeader(PedagioInput input, String expected) throws Exception {
+        final var response = mockMvc.perform(post("/calculadora/pedagio")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(input)))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(response.getHeader("x-warning-dados-simulados")).isEqualTo(expected);
+    }
 
     @Test
     void deveCalcularTributoPedagioViaEndpoint() throws Exception {

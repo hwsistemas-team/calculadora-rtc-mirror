@@ -41,78 +41,59 @@ class CompraGovControllerTest {
 
             // oper.gCompraGov
             .andExpect(jsonPath("$.oper.gCompraGov.tpEnteGov").value(2))
-            .andExpect(jsonPath("$.oper.gCompraGov.pRedutor").value("0.00"))
+            .andExpect(jsonPath("$.oper.gCompraGov.pRedutor").value("39.70"))
             .andExpect(jsonPath("$.oper.gCompraGov.tpOperGov").value(1))
 
             // objetos[0]
             .andExpect(jsonPath("$.objetos[0].nObj").value(1))
 
-            // objetos[0].tribCalc.IS
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IS.vBCIS").value("200.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IS.pIS").value("14.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IS.pISEspec").value("21.30"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IS.qTrib").value("1"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IS.vIS").value("49.30"))
-
             // objetos[0].tribCalc.IBSCBS.gIBSCBS
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.vBC").value("249.30"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.vBC").value("200.00"))
 
             // gIBSUF
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.pIBSUF").value("0.00"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.pIBSUF").value("0.05"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.gRed.pAliqEfet").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.vIBSUF").value("0.00"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.gRed.pAliqEfet").value("0.0604"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSUF.vIBSUF").value("0.12"))
 
             // gIBSMun
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSMun.pIBSMun").value("0.00"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSMun.pIBSMun").value("0.05"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq").value("0.00"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSMun.gRed.pAliqEfet").value("0.00"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gIBSMun.vIBSMun").value("0.00"))
 
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.vIBS").value("0.00"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.vIBS").value("0.12"))
 
             // gCBS
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.pCBS").value("0.00"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.pCBS").value("10.40"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.vCBS").value("0.00"))
-
-            // gTribRegular
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.cClassTribReg").value("200032"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegIBSUF").value("1.08"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.vTribRegIBSUF").value("2.69"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegIBSMun").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.vTribRegIBSMun").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegCBS").value("3.06"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribRegular.vTribRegCBS").value("7.63"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet").value("6.2712"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.vCBS").value("12.54"))
 
             // gTribCompraGov
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSUF").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSUF").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSMun").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSMun").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.pAliqCBS").value("0.00"))
-            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.vTribCBS").value("0.00"))
-
-            // total.tribCalc.ISTot
-            .andExpect(jsonPath("$.total.tribCalc.ISTot.vIS").value("49.30"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSUF").value("0.0302"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSUF").value("0.06"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSMun").value("0.0302"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSMun").value("0.06"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.pAliqCBS").value("6.2712"))
+            .andExpect(jsonPath("$.objetos[0].tribCalc.IBSCBS.gIBSCBS.gTribCompraGov.vTribCBS").value("12.54"))
 
             // total.tribCalc.IBSCBSTot
-            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.vBCIBSCBS").value("249.30"))
+            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.vBCIBSCBS").value("200.00"))
 
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSUF.vDif").value("0.00"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSUF.vDevTrib").value("0.00"))
-            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSUF.vIBSUF").value("0.00"))
+            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSUF.vIBSUF").value("0.12"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSMun.vDif").value("0.00"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSMun.vDevTrib").value("0.00"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.gIBSMun.vIBSMun").value("0.00"))
-            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.vIBS").value("0.00"))
+            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.vIBS").value("0.12"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.vCredPres").value("0.00"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gIBS.vCredPresCondSus").value("0.00"))
 
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gCBS.vDif").value("0.00"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gCBS.vDevTrib").value("0.00"))
-            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gCBS.vCBS").value("0.00"))
+            .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gCBS.vCBS").value("12.54"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gCBS.vCredPres").value("0.00"))
             .andExpect(jsonPath("$.total.tribCalc.IBSCBSTot.gCBS.vCredPresCondSus").value("0.00"))
 
