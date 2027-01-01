@@ -1,87 +1,21 @@
-# 🧮 Sincronizador da Calculadora de Tributos - Reforma Tributária Brasil
+# Mirror da Calculadora RTC
 
-## Visão Geral
+Este repositório acompanha os [releases oficiais da Calculadora RTC de Regime Regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases).
 
-Este projeto implementa uma solução de automação para manter sincronizada a versão mais recente da **Calculadora Oficial de Tributos** lançada pela Receita Federal, voltada para os novos modelos de impostos sobre consumo (CBS, IBS e Imposto Seletivo).
+O workflow roda às 00:17 e 03:17 UTC, também sob demanda em **Actions → Sincronizar releases da Calculadora RTC** na branch `main`.
 
-A ferramenta funciona como um **intermediário inteligente** entre o servidor oficial da Receita Federal e este repositório, garantindo que desenvolvedores e empresas tenham sempre acesso à versão mais atualizada do código-fonte para integração em seus sistemas ERP.
+## Código e conformidade
 
----
+Desde a versão oficial `1.7.3`, cada release estável é importado pelo commit exato da tag. A árvore oficial fica sob `source/` para preservar os caminhos da conformidade. O arquivo `upstream-release.json` registra o repositório, a tag e o SHA oficiais. Os snapshots ficam disponíveis como tags Git, por exemplo `1.7.3` e `1.8.0`. O download da imagem Docker deixa de ser necessário.
 
-## 🚀 Funcionalidade Principal
+As tags antigas continuam disponíveis para reproduzir análises históricas. A transição para a conformidade usa o intervalo oficial `1.7.3 → 1.8.0`.
 
-Um sistema automatizado que:
-- **Verifica diariamente** se existe uma nova versão da calculadora
-- **Extrai e processa** os arquivos quando atualizações são detectadas
-- **Valida as mudanças** através de comparação de integridade (MD5)
-- **Publica as atualizações** automaticamente no GitHub com releases versionadas
+## Banco publicado para o Datasette
 
----
+A geração usa Java 25, o Maven Wrapper e a configuração Flyway de produção da própria versão oficial. Quando mudam as migrações ou os arquivos de configuração da geração, o workflow cria um SQLite novo, roda `PRAGMA quick_check` e compara seu esquema e dados com o último banco publicado. A comparação ignora o histórico técnico do Flyway e os horários de registro gerados pelas migrações antigas em `VERSAO_BASE_DADO`.
 
-## 🔧 Como Tudo Funciona
+A importação inicial de `1.7.3` estabelece a base do código. Seu banco oficial também se identifica como `v0074`, mas tem diferenças de esquema e dados em relação ao banco histórico do ERP. O workflow preserva o `v0074` já publicado e o usa como referência para avaliar o banco do release seguinte.
 
-### Etapa 1: Acionamento
-```
-Execução automática: Todos os dias à meia-noite (UTC)
-Execução manual: Via GitHub Actions (button "Run workflow")
-```
+Havendo alteração, a versão em `VERSAO_BASE_DADO` define a tag `vNNNN`. Se já existir uma publicação dessa versão que veio de outro release oficial, a tag recebe o sufixo de data UTC do release oficial. O ZIP é publicado apenas no release do banco, com o mesmo contrato do Datasette: um asset `calculadora-pro.db.zip` contendo o arquivo `calculadora-pro.db`.
 
-### Etapa 2: Consulta da API Oficial
-Conecta-se ao endpoint da Receita Federal para obter o link de download atual:
-```
-https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/download/url?platform=default
-```
-
-### Etapa 3: Aquisição do Pacote
-Realiza o download do arquivo compactado (calculadora.zip) usando a URL dinâmica obtida.
-
-### Etapa 4: Análise de Mudanças
-- Extrai e calcula o hash MD5 do `codigo-fonte-backend.zip`
-- Compara com o hash anterior salvo no repositório
-- Determina se houve alterações no código-fonte
-
-### Etapa 5: Atualização do Repositório
-Apenas se mudanças forem detectadas:
-- Descompacta os arquivos na pasta `codigo-fonte-backend`
-- Atualiza o checksum MD5 para a próxima comparação
-- Realiza commit com timestamp da atualização
-- Sincroniza tudo com o GitHub
-
-### Etapa 6: Liberação de Versão
-Quando há atualização:
-- Gera uma nova release (versão)
-- Anexa o pacote do código-fonte
-- Marca como "latest" (mais recente)
-
----
-
-## 📚 Recursos Úteis
-
-| Recurso | Link |
-|---------|------|
-| **Calculadora Web** | https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/calculadora/calculadora-offline |
-| **Endpoint de Download** | https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/download/url?platform=default |
-
----
-
-## ▶️ Disparando Execução Manual
-
-Precisa atualizar agora? Siga estes passos:
-
-1. Acesse a seção **Actions** neste repositório
-2. Procure pelo workflow **"Download and Update Código Fonte da Calculadora da Reforma Tributária"**
-3. Clique no botão **"Run workflow"**
-4. Escolha a branch `main` como destino
-5. Confirme a execução
-
-O processo será executado imediatamente e você acompanhará o progresso em tempo real.
-
----
-
-## 🎯 Propósito
-
-Facilitar o acesso e integração da Calculadora de Tributos em:
-- Sistemas ERP empresariais
-- Plataformas de simulação tributária
-- Ferramentas de conformidade fiscal
-- Soluções de cálculo automático de impostos
+O estado em `state/database.json` registra o último release oficial avaliado e a última publicação de banco. O estado avança depois da validação ou da publicação. Se a geração falhar, a tag oficial continua disponível e a próxima execução retoma a avaliação do banco sem duplicar uma publicação concluída.
